@@ -1,0 +1,331 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Feedback Form",
+        "formDescription": "Please share your feedback with us.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Feedback",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "690387d2-4598-4a1d-a3cd-43d40c8bf444",
+      "name": "On form submission",
+      "webhookId": "7c4ce27e-3947-404b-899b-fd1cfe08039d",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following feedback and return only:\nPositive\nor\nNegative\n\nFeedback: {{ $json.Feedback }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        -96
+      ],
+      "id": "932e2918-77ec-4337-98b5-a3bea28154c7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7f99fffe-8ec6-4cef-ba9f-c9b2860228f4",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "Positive",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        -96
+      ],
+      "id": "6d7e784c-a060-4ff7-8b84-24c6c7827252",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        208,
+        144
+      ],
+      "id": "344a6fdc-d22e-49d7-bd00-b72af5db598b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "HVafbfLoZAJWXD47",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $item(0).$node[\"On form submission\"].json.Email }}",
+        "subject": "Thank You For Your Feedback!",
+        "emailType": "text",
+        "message": "=Hi {{ $item(0).$node[\"On form submission\"].json.Name }},\n\nThank you for your positive feedback.\n\nWe appreciate your support.\n\nRegards,\nAmbar",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -192
+      ],
+      "id": "d17e69ce-dbc0-4d38-9c93-0018be6d707f",
+      "name": "Send a message",
+      "webhookId": "4766f3ef-9d5f-4470-99a0-a153e0bb0d59",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nqUgRH7kYk8MlxtQ",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1caUvSippIrO5UyaJowOJMx0aQoCV9__I83_qQytT0mI",
+          "mode": "list",
+          "cachedResultName": "Customer Feedback",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1caUvSippIrO5UyaJowOJMx0aQoCV9__I83_qQytT0mI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1caUvSippIrO5UyaJowOJMx0aQoCV9__I83_qQytT0mI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{$node[\"On form submission\"].json[\"Name\"]}}",
+            "Email": "={{$node[\"On form submission\"].json[\"Email\"]}}",
+            "Feedback": "={{$node[\"On form submission\"].json[\"Feedback\"]}}",
+            "Sentiment": "={{$node[\"AI Agent\"].json[\"output\"]}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        -192
+      ],
+      "id": "14eb3b39-cbf9-4d82-9e30-1f9b1065db74",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9r8q7ZH6LTxUI1Hm",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $item(0).$node[\"On form submission\"].json.Email }}",
+        "subject": "We value your feedback",
+        "emailType": "text",
+        "message": "=Hi {{ $item(0).$node[\"On form submission\"].json.Name }},\n\nWe are sorry to hear about your negative experience.\n\nWe would love to know how we can improve. Our support team will get in touch with you shortly.\n\nRegards,\nAmbar",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        96
+      ],
+      "id": "e27e69ce-dbc0-4d38-9c93-0018be6d707a",
+      "name": "Send apology email",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nqUgRH7kYk8MlxtQ",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send apology email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send apology email": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "69cfb719-55ab-4b0b-bb6e-5675d427ba8b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1e272557f8aa2e5d22f90c8dc89929b22fa48f1eb42402d01906f686e293db4"
+  },
+  "id": "3P7tSdA7tcToM7yR",
+  "tags": []
+}

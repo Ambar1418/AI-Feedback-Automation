@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Feedback Automation Simulator | n8n & Groq</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Gradients -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-badge">n8n + AI</div>
+        <h1>AI Feedback Automation</h1>
+        <p class="subtitle">Real-time Sentiment Analysis, Auto-Reponse, & Sheets Logging</p>
+      </div>
+      <div class="header-right">
+        <div class="author-card">
+          <span class="author-label">Author</span>
+          <a href="https://github.com/Ambar1418" target="_blank" class="author-name">
+            <svg class="git-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.11.82-.26.82-.577v-2.234c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22v3.293c0 .319.22.694.825.576C20.565 21.795 24 17.3 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            Ambar Gupta
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="app-grid">
+      
+      <!-- Section 1: Form Input -->
+      <section class="grid-card simulator-form-card">
+        <div class="card-header">
+          <div class="icon-circle">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <h2>Feedback Simulator</h2>
+        </div>
+        
+        <form id="feedback-form" class="feedback-form">
+          <div class="form-group">
+            <label for="input-name">Customer Name</label>
+            <input type="text" id="input-name" placeholder="Rahul Sharma" required>
+          </div>
+          <div class="form-group">
+            <label for="input-email">Customer Email</label>
+            <input type="email" id="input-email" placeholder="rahul@gmail.com" required>
+          </div>
+          <div class="form-group">
+            <label for="input-feedback">Feedback Message</label>
+            <textarea id="input-feedback" rows="4" placeholder="Excellent service and quick support! Loved the experience." required></textarea>
+          </div>
+
+          <div class="mode-toggle-container">
+            <div class="mode-header">
+              <span>Execution Mode</span>
+              <span class="mode-status" id="mode-status-text">MOCK SIMULATION</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="mode-toggle">
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <!-- Webhook Settings (Collapsible) -->
+          <div class="webhook-settings" id="webhook-settings">
+            <div class="form-group">
+              <label for="webhook-url">n8n Production Webhook URL</label>
+              <input type="url" id="webhook-url" placeholder="https://primary-production.shared.n8n.cloud/webhook/...">
+              <p class="field-hint">Send live POST requests to your n8n workflow trigger.</p>
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="submit-btn">
+            <span>Process Feedback</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="arrow-icon">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Quick Template Buttons -->
+        <div class="template-section">
+          <span class="template-label">Quick Templates:</span>
+          <div class="template-buttons">
+            <button type="button" class="btn-template positive" data-name="Rahul" data-email="rahul@gmail.com" data-feedback="Excellent service and quick support! Highly recommended.">Positive</button>
+            <button type="button" class="btn-template negative" data-name="Sneha" data-email="sneha@outlook.com" data-feedback="The delivery took 5 days instead of 2. Very disappointed with the late response.">Negative</button>
+            <button type="button" class="btn-template neutral" data-name="Amit" data-email="amit@yahoo.com" data-feedback="The product is okay, but I wish it came in other colors. Customer service was fine.">Neutral</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Visual Workflow Graph -->
+      <section class="grid-card workflow-card">
+        <div class="card-header">
+          <div class="icon-circle">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="9"/>
+              <rect x="14" y="3" width="7" height="5"/>
+              <rect x="14" y="12" width="7" height="9"/>
+              <rect x="3" y="16" width="7" height="5"/>
+            </svg>
+          </div>
+          <h2>n8n Live Flow Graph</h2>
+          <div class="workflow-status" id="flow-status">IDLE</div>
+        </div>
+
+        <div class="flow-wrapper">
+          <!-- Flow SVG Connector Background -->
+          <svg class="flow-svg" id="flow-svg" viewBox="0 0 500 400">
+            <!-- Node paths -->
+            <path id="path-trigger-ai" d="M 90 200 L 210 200" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3" />
+            <path id="path-ai-if" d="M 270 200 L 370 200" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3" />
+            <path id="path-if-positive" d="M 410 180 C 410 100, 390 100, 350 100 L 270 100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3" />
+            <path id="path-if-negative" d="M 410 220 C 410 300, 390 300, 350 300 L 270 300" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3" />
+            
+            <path id="path-positive-sheet" d="M 210 100 L 90 100 C 50 100, 30 130, 30 160 L 30 200" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3" />
+            <path id="path-negative-sheet" d="M 210 300 L 90 300 C 50 300, 30 270, 30 240 L 30 200" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3" />
+          </svg>
+
+          <!-- Node 1: Form Trigger -->
+          <div class="flow-node active-pulse" id="node-trigger" style="left: 30px; top: 170px;">
+            <div class="node-icon trigger-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="node-info">
+              <div class="node-title">On Submission</div>
+              <div class="node-desc">Form Trigger</div>
+            </div>
+          </div>
+
+          <!-- Node 2: AI Agent -->
+          <div class="flow-node" id="node-ai" style="left: 170px; top: 170px;">
+            <div class="node-icon ai-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="6" height="6" rx="1"/>
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/>
+                <path d="M4 4h16v16H4z"/>
+              </svg>
+            </div>
+            <div class="node-info">
+              <div class="node-title">AI Agent</div>
+              <div class="node-desc">Groq LLM</div>
+            </div>
+            <div class="sub-model">Llama-3.3</div>
+          </div>
+
+          <!-- Node 3: IF Splitter -->
+          <div class="flow-node" id="node-if" style="left: 350px; top: 170px;">
+            <div class="node-icon if-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 22 12 12 22 2 12"/>
+              </svg>
+            </div>
+            <div class="node-info">
+              <div class="node-title">If Node</div>
+              <div class="node-desc">Sentiment Evaluation</div>
+            </div>
+          </div>
+
+          <!-- Node 4: Send Positive Email -->
+          <div class="flow-node" id="node-positive-email" style="left: 210px; top: 70px;">
+            <div class="node-icon gmail-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div class="node-info">
+              <div class="node-title">Send Thank You</div>
+              <div class="node-desc">Gmail API</div>
+            </div>
+            <div class="node-badge positive-badge">Positive</div>
+          </div>
+
+          <!-- Node 5: Send Apology Email -->
+          <div class="flow-node" id="node-negative-email" style="left: 210px; top: 270px;">
+            <div class="node-icon gmail-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div class="node-info">
+              <div class="node-title">Send Apology</div>
+              <div class="node-desc">Gmail API</div>
+            </div>
+            <div class="node-badge negative-badge">Negative</div>
+          </div>
+
+          <!-- Node 6: Sheets Logging -->
+          <!-- We place this in a visually aligned position to complete the flow -->
+          <div class="flow-node" id="node-sheets" style="left: 30px; top: 70px; display: none;">
+            <!-- Hidden in diagram to keep n8n layout compact, but referenced in flow -->
+          </div>
+        </div>
+
+        <!-- Simulated Logs -->
+        <div class="terminal-logs">
+          <div class="terminal-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">Workflow Execution Logs</span>
+          </div>
+          <div class="terminal-body" id="terminal-body">
+            <div class="log-line system">[SYSTEM] Workflow initialized. Waiting for trigger.</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Email Client Mockup Popup -->
+    <div class="email-mockup-wrapper" id="email-mockup">
+      <div class="email-mockup-card">
+        <div class="email-header">
+          <div class="email-details">
+            <span class="app-indicator"><span class="live-dot"></span> Gmail Action Triggered</span>
+            <div class="subject-line"><strong id="email-subject">Subject: Thank You For Your Feedback!</strong></div>
+            <div class="recipient-line">To: <span id="email-recipient">customer@example.com</span></div>
+          </div>
+          <button type="button" class="close-email-btn" id="close-email-btn">&times;</button>
+        </div>
+        <div class="email-body">
+          <pre id="email-content">Hi customer,</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Google Sheets Mockup -->
+    <section class="grid-card sheets-card">
+      <div class="sheets-header">
+        <div class="sheets-title-container">
+          <div class="sheets-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-2h2v2zm0-4H7v-2h2v2zm0-4H7V7h2v2zm4 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2zm4 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z" fill="#0F9D58"/>
+            </svg>
+          </div>
+          <h3>Google Sheets Database Mockup</h3>
+          <span class="sheet-name">Customer Feedback Spreadsheet</span>
+        </div>
+        <div class="sheets-actions">
+          <span class="sheet-url">Spreadsheet ID: 1caUvSipp...YtT0mI</span>
+          <button id="clear-sheet-btn" class="clear-btn">Clear Sheet</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="sheets-table" id="sheets-table">
+          <thead>
+            <tr>
+              <th style="width: 50px;">Row</th>
+              <th>Timestamp</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Feedback</th>
+              <th>Sentiment</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="sheets-body">
+            <tr class="existing-row">
+              <td>1</td>
+              <td>2026-05-31 17:34:02</td>
+              <td>Rahul</td>
+              <td>rahul@gmail.com</td>
+              <td>Excellent service and support.</td>
+              <td><span class="badge badge-pos">Positive</span></td>
+              <td><span class="badge-status success">Logged</span></td>
+            </tr>
+            <tr class="existing-row">
+              <td>2</td>
+              <td>2026-05-31 17:45:10</td>
+              <td>Sneha</td>
+              <td>sneha@outlook.com</td>
+              <td>The delivery was delayed. Product quality is average.</td>
+              <td><span class="badge badge-neg">Negative</span></td>
+              <td><span class="badge-status success">Logged</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 AI Feedback Automation Project Dashboard. Built for n8n & Groq integration.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
